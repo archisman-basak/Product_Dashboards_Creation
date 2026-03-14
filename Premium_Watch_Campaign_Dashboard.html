@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Watch Brand — Full-Funnel Campaign Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1f2937;
+    --border: #30363d;
+    --gold: #d4a017;
+    --gold-light: #f0c040;
+    --teal: #06b6d4;
+    --green: #10b981;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --tofu: #3b82f6;
+    --mofu: #8b5cf6;
+    --bofu: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a1200 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--gold);
+    padding: 24px 32px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .header-title { display: flex; align-items: center; gap: 12px; }
+  .watch-icon { font-size: 28px; }
+  .header h1 { font-size: 22px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.5px; }
+  .header p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .header-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge { background: rgba(212,160,23,0.15); border: 1px solid var(--gold); color: var(--gold-light); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+  /* NAV TABS */
+  .nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; gap: 4px; overflow-x: auto; }
+  .nav-btn { padding: 14px 20px; background: none; border: none; color: var(--text-muted); font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+  /* MAIN */
+  .main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* KPI CARDS */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .kpi-card.gold::before { background: var(--gold); }
+  .kpi-card.teal::before { background: var(--teal); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.purple::before { background: var(--purple); }
+  .kpi-card.red::before { background: var(--red); }
+  .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .kpi-value { font-size: 28px; font-weight: 700; line-height: 1; }
+  .kpi-card.gold .kpi-value { color: var(--gold-light); }
+  .kpi-card.teal .kpi-value { color: var(--teal); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-card.purple .kpi-value { color: var(--purple); }
+  .kpi-card.red .kpi-value { color: var(--red); }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* CHART CARD */
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .chart-card h3 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .chart-card p { font-size: 11px; color: var(--text-muted); margin-bottom: 16px; }
+  .chart-wrap { position: relative; height: 280px; }
+
+  /* TABLE */
+  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+  .table-card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .table-card-header h3 { font-size: 14px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--surface2); color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 16px; font-size: 12px; border-bottom: 1px solid rgba(48,54,61,0.5); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; }
+  .pill-tofu { background: rgba(59,130,246,0.2); color: #60a5fa; }
+  .pill-mofu { background: rgba(139,92,246,0.2); color: #a78bfa; }
+  .pill-bofu { background: rgba(16,185,129,0.2); color: #34d399; }
+  .pill-res { background: rgba(212,160,23,0.2); color: var(--gold-light); }
+  .pill-p1 { background: rgba(239,68,68,0.2); color: #f87171; }
+  .pill-p2 { background: rgba(251,146,60,0.2); color: #fb923c; }
+  .pill-p3 { background: rgba(16,185,129,0.2); color: #34d399; }
+  .pill-p4 { background: rgba(148,163,184,0.2); color: #94a3b8; }
+
+  /* PROGRESS BAR */
+  .progress-bar { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+
+  /* PHASE TABLE */
+  .phase-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .phase-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+  .phase-row { display: grid; grid-template-columns: 100px 140px 1fr 1fr 1fr 80px; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(48,54,61,0.5); }
+  .phase-row:last-child { border-bottom: none; }
+  .phase-row-header { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  .phase-name { font-weight: 600; font-size: 13px; }
+  .phase-period { font-size: 11px; color: var(--text-muted); }
+  .phase-bar-group { display: flex; flex-direction: column; gap: 4px; }
+  .phase-bar-row { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+  .phase-bar-label { width: 36px; color: var(--text-muted); }
+  .spend-tag { font-size: 13px; font-weight: 700; color: var(--gold-light); }
+
+  /* ROAS TABLE */
+  .roas-row { display: grid; grid-template-columns: 160px 100px 80px 120px 80px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(48,54,61,0.4); }
+  .roas-header { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+
+  /* FUNNEL VISUAL */
+  .funnel-visual { display: flex; flex-direction: column; gap: 4px; }
+  .funnel-stage { border-radius: 8px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .funnel-stage.tofu { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); }
+  .funnel-stage.mofu { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.3); }
+  .funnel-stage.bofu { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); }
+  .funnel-stage .stage-name { font-size: 16px; font-weight: 700; }
+  .funnel-stage.tofu .stage-name { color: #60a5fa; }
+  .funnel-stage.mofu .stage-name { color: #a78bfa; }
+  .funnel-stage.bofu .stage-name { color: #34d399; }
+
+  /* CITY MAP */
+  .city-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .city-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .city-name { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+  .city-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+  .city-budget { font-size: 16px; font-weight: 700; color: var(--gold-light); }
+
+  /* SECTION TITLE */
+  .section-title { font-size: 18px; font-weight: 700; color: var(--gold-light); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+  /* FILTER ROW */
+  .filter-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .filter-btn { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: none; color: var(--text-muted); font-size: 12px; cursor: pointer; transition: all 0.2s; }
+  .filter-btn:hover, .filter-btn.active { background: rgba(212,160,23,0.15); border-color: var(--gold); color: var(--gold-light); }
+
+  .tooltip-text { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .highlight { color: var(--gold-light); font-weight: 600; }
+  .green-text { color: var(--green); }
+  .red-text { color: var(--red); }
+
+  /* SEARCH */
+  .search-bar { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 13px; width: 260px; }
+  .search-bar:focus { outline: none; border-color: var(--gold); }
+
+  footer { text-align: center; padding: 24px; color: var(--text-muted); font-size: 11px; border-top: 1px solid var(--border); margin-top: 40px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">
+    <span class="watch-icon">⌚</span>
+    <div>
+      <h1>PREMIUM WATCH BRAND — FULL-FUNNEL MEDIA DASHBOARD</h1>
+      <p>Scenario 1 | Apr–May 2025 | Prepared by Archisman Basak</p>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="badge">₹2 Cr Budget</span>
+    <span class="badge">4x ROAS Target</span>
+    <span class="badge">11 Cities</span>
+    <span class="badge">8 Weeks</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('overview')">📊 Overview</button>
+  <button class="nav-btn" onclick="showTab('media-plan')">📋 Media Plan</button>
+  <button class="nav-btn" onclick="showTab('phasing')">📅 Budget Phasing</button>
+  <button class="nav-btn" onclick="showTab('kpis')">🎯 KPI Dashboard</button>
+  <button class="nav-btn" onclick="showTab('markets')">🗺️ Market Split</button>
+  <button class="nav-btn" onclick="showTab('roas')">💰 ROAS Model</button>
+</div>
+
+<div class="main">
+
+<!-- ===== OVERVIEW ===== -->
+<div id="tab-overview" class="tab-content active">
+  <div class="section-title">📊 Campaign Summary Overview</div>
+  <div class="kpi-row">
+    <div class="kpi-card gold"><div class="kpi-label">Total Budget</div><div class="kpi-value">₹2 Cr</div><div class="kpi-sub">₹2,00,00,000</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Revenue Target</div><div class="kpi-value">₹8 Cr</div><div class="kpi-sub">4x ROAS on full spend</div></div>
+    <div class="kpi-card teal"><div class="kpi-label">Total Impressions</div><div class="kpi-value">93M+</div><div class="kpi-sub">Across all platforms</div></div>
+    <div class="kpi-card purple"><div class="kpi-label">Unique Reach Target</div><div class="kpi-value">3.2M+</div><div class="kpi-sub">Across 11 cities</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Est. Conversions</div><div class="kpi-value">2,000+</div><div class="kpi-sub">Avg CPA ₹1,500</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Funnel Budget Allocation</h3>
+      <p>TOFU 40% · MOFU 35% · BOFU 25% (+ 10% Contingency Reserve)</p>
+      <div class="chart-wrap"><canvas id="chartFunnelBudget"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Platform Budget Distribution</h3>
+      <p>Spend allocated across 10 active platforms</p>
+      <div class="chart-wrap"><canvas id="chartPlatformBudget"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Phase-wise Spend (₹ Lakhs)</h3>
+      <p>4 campaign phases across Apr–May 2025</p>
+      <div class="chart-wrap"><canvas id="chartPhaseSpend"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>ROAS Projection by Platform</h3>
+      <p>Expected vs floor ROAS per platform</p>
+      <div class="chart-wrap"><canvas id="chartROAS"></canvas></div>
+    </div>
+  </div>
+
+  <div class="funnel-visual">
+    <div class="funnel-stage tofu">
+      <div><span class="stage-name">TOFU — AWARENESS</span><div style="font-size:12px;color:#8b949e;margin-top:4px;">YouTube · Meta · OTT · Programmatic</div></div>
+      <div style="text-align:right;"><div style="font-size:20px;font-weight:700;color:#60a5fa;">₹80L (40%)</div><div style="font-size:11px;color:#8b949e;">Target: 3.2M Reach · 45M Impressions · VCR ≥35%</div></div>
+    </div>
+    <div style="text-align:center;font-size:18px;color:#30363d;padding:4px;">▼</div>
+    <div class="funnel-stage mofu">
+      <div><span class="stage-name">MOFU — CONSIDERATION</span><div style="font-size:12px;color:#8b949e;margin-top:4px;">Meta Retarget · YouTube TrueView · Pinterest · Google Display</div></div>
+      <div style="text-align:right;"><div style="font-size:20px;font-weight:700;color:#a78bfa;">₹70L (35%)</div><div style="font-size:11px;color:#8b949e;">Target: 80K Sessions · CTR ≥1.2% · Freq 3–5x</div></div>
+    </div>
+    <div style="text-align:center;font-size:18px;color:#30363d;padding:4px;">▼</div>
+    <div class="funnel-stage bofu">
+      <div><span class="stage-name">BOFU — CONVERSION</span><div style="font-size:12px;color:#8b949e;margin-top:4px;">Google PMax · Meta DPA · Google Shopping</div></div>
+      <div style="text-align:right;"><div style="font-size:20px;font-weight:700;color:#34d399;">₹50L (25%)</div><div style="font-size:11px;color:#8b949e;">Target: ROAS ≥4x · CPA ≤₹1,800 · CVR ≥2.5%</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MEDIA PLAN ===== -->
+<div id="tab-media-plan" class="tab-content">
+  <div class="section-title">📋 Full Media Plan — All Channels</div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterPlan('ALL', this)">All Channels</button>
+    <button class="filter-btn" onclick="filterPlan('TOFU', this)">TOFU</button>
+    <button class="filter-btn" onclick="filterPlan('MOFU', this)">MOFU</button>
+    <button class="filter-btn" onclick="filterPlan('BOFU', this)">BOFU</button>
+  </div>
+  <div class="table-card">
+    <table id="mediaPlanTable">
+      <thead><tr>
+        <th>Stage</th><th>Platform</th><th>Format</th><th>Audience</th>
+        <th>Budget (₹)</th><th>Budget%</th><th>Est. Impressions</th>
+        <th>Est. Clicks</th><th>CTR</th><th>KPI Target</th>
+      </tr></thead>
+      <tbody id="mediaPlanBody"></tbody>
+    </table>
+  </div>
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Estimated CTR by Platform</h3>
+      <p>Higher CTR expected at BOFU stages</p>
+      <div class="chart-wrap"><canvas id="chartCTR"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Budget vs Impressions Efficiency</h3>
+      <p>CPM analysis across all placements</p>
+      <div class="chart-wrap"><canvas id="chartCPM"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PHASING ===== -->
+<div id="tab-phasing" class="tab-content">
+  <div class="section-title">📅 Campaign Phasing — Apr to May 2025</div>
+  <div class="kpi-row">
+    <div class="kpi-card gold"><div class="kpi-label">Phase 1</div><div class="kpi-value">₹45L</div><div class="kpi-sub">Apr 1–14 · Brand Ignition</div></div>
+    <div class="kpi-card teal"><div class="kpi-label">Phase 2</div><div class="kpi-value">₹60L</div><div class="kpi-sub">Apr 15–30 · Akshaya Tritiya Peak</div></div>
+    <div class="kpi-card purple"><div class="kpi-label">Phase 3</div><div class="kpi-value">₹55L</div><div class="kpi-sub">May 1–11 · Mother's Day Push</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Phase 4</div><div class="kpi-value">₹40L</div><div class="kpi-sub">May 12–31 · Sustain & Extend</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Phase-wise Funnel Split (₹ Lakhs)</h3>
+      <p>TOFU/MOFU/BOFU allocation shifts as campaign matures</p>
+      <div class="chart-wrap"><canvas id="chartPhaseStacked"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>BOFU % Escalation Across Phases</h3>
+      <p>Conversion spend grows as audiences warm up</p>
+      <div class="chart-wrap"><canvas id="chartBofuEscalation"></canvas></div>
+    </div>
+  </div>
+  <div class="table-card">
+    <div class="table-card-header"><h3>Phase Details</h3></div>
+    <table>
+      <thead><tr><th>Phase</th><th>Period</th><th>Key Event</th><th>TOFU Spend</th><th>MOFU Spend</th><th>BOFU Spend</th><th>Total</th><th>Focus</th></tr></thead>
+      <tbody>
+        <tr><td><b>Phase 1</b></td><td>Apr 1–14</td><td>Pre-launch / Brand Ignition</td><td>₹22.5L (50%)</td><td>₹13.5L (30%)</td><td>₹9L (20%)</td><td class="highlight">₹45L</td><td>Build brand awareness, teaser content</td></tr>
+        <tr><td><b>Phase 2</b></td><td>Apr 15–30</td><td>🪔 Akshaya Tritiya PEAK</td><td>₹21L (35%)</td><td>₹21L (35%)</td><td>₹18L (30%)</td><td class="highlight">₹60L</td><td>Full funnel fire — max impression + retarget</td></tr>
+        <tr><td><b>Phase 3</b></td><td>May 1–11</td><td>💐 Mother's Day Gifting Push</td><td>₹13.75L (25%)</td><td>₹19.25L (35%)</td><td>₹22L (40%)</td><td class="highlight">₹55L</td><td>Heavy BOFU — close gifting conversions</td></tr>
+        <tr><td><b>Phase 4</b></td><td>May 12–31</td><td>Sustain / Extend</td><td>₹12L (30%)</td><td>₹16L (40%)</td><td>₹12L (30%)</td><td class="highlight">₹40L</td><td>Audience pool reuse + loyalty retargeting</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== KPIs ===== -->
+<div id="tab-kpis" class="tab-content">
+  <div class="section-title">🎯 KPI Dashboard — Targets & Benchmarks</div>
+  <div class="grid-3">
+    <div class="chart-card">
+      <h3 style="color:#60a5fa;">TOFU KPIs</h3>
+      <p>Awareness & Reach Metrics</p>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">Unique Reach %</span><span style="font-size:12px;color:#60a5fa;">≥60% <span style="color:#8b949e;">(Ind: 45%)</span></span></div><div class="progress-bar"><div class="progress-fill" style="width:60%;background:#60a5fa;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">CPM Target (₹)</span><span style="font-size:12px;color:#60a5fa;">₹80–120</span></div><div class="progress-bar"><div class="progress-fill" style="width:70%;background:#60a5fa;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">Video Completion Rate</span><span style="font-size:12px;color:#60a5fa;">≥35% <span style="color:#8b949e;">(Ind: 28%)</span></span></div><div class="progress-bar"><div class="progress-fill" style="width:35%;background:#60a5fa;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">Brand Lift</span><span style="font-size:12px;color:#60a5fa;">+15% lift</span></div><div class="progress-bar"><div class="progress-fill" style="width:75%;background:#60a5fa;"></div></div></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3 style="color:#a78bfa;">MOFU KPIs</h3>
+      <p>Consideration & Engagement Metrics</p>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">CTR</span><span style="font-size:12px;color:#a78bfa;">≥1.2% <span style="color:#8b949e;">(Ind: 0.9%)</span></span></div><div class="progress-bar"><div class="progress-fill" style="width:65%;background:#a78bfa;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">Product Page Sessions</span><span style="font-size:12px;color:#a78bfa;">≥80,000</span></div><div class="progress-bar"><div class="progress-fill" style="width:80%;background:#a78bfa;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">Retarget Frequency</span><span style="font-size:12px;color:#a78bfa;">3–5x/user</span></div><div class="progress-bar"><div class="progress-fill" style="width:55%;background:#a78bfa;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">Cost Per Site Visit</span><span style="font-size:12px;color:#a78bfa;">≤₹90</span></div><div class="progress-bar"><div class="progress-fill" style="width:70%;background:#a78bfa;"></div></div></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3 style="color:#34d399;">BOFU KPIs</h3>
+      <p>Conversion & Revenue Metrics</p>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">ROAS</span><span style="font-size:12px;color:#34d399;">≥4x <span style="color:#8b949e;">(Floor: 3x)</span></span></div><div class="progress-bar"><div class="progress-fill" style="width:80%;background:#34d399;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">CPA</span><span style="font-size:12px;color:#34d399;">≤₹1,800</span></div><div class="progress-bar"><div class="progress-fill" style="width:75%;background:#34d399;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">Conversion Rate</span><span style="font-size:12px;color:#34d399;">≥2.5% <span style="color:#8b949e;">(Ind: 1.8%)</span></span></div><div class="progress-bar"><div class="progress-fill" style="width:60%;background:#34d399;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;">Cart Abandonment Rate</span><span style="font-size:12px;color:#34d399;">&lt;65% <span style="color:#8b949e;">(Ind: 70%)</span></span></div><div class="progress-bar"><div class="progress-fill" style="width:65%;background:#34d399;"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="table-card">
+    <div class="table-card-header"><h3>Course-Correction Triggers</h3></div>
+    <table>
+      <thead><tr><th>Stage</th><th>KPI</th><th>Target</th><th>Trigger Condition</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill pill-tofu">TOFU</span></td><td>Unique Reach</td><td>≥60%</td><td>Reach &lt;50% by Week 2</td><td>↑ CPM bids, expand geo targeting</td></tr>
+        <tr><td><span class="pill pill-tofu">TOFU</span></td><td>VCR</td><td>≥35%</td><td>VCR &lt;25%</td><td>Test new creative; shorten hook</td></tr>
+        <tr><td><span class="pill pill-mofu">MOFU</span></td><td>CTR</td><td>≥1.2%</td><td>CTR &lt;0.8%</td><td>Swap underperforming creatives</td></tr>
+        <tr><td><span class="pill pill-mofu">MOFU</span></td><td>CPV</td><td>≤₹90</td><td>CPV &gt;₹100</td><td>Pause low-CTR placements</td></tr>
+        <tr><td><span class="pill pill-bofu">BOFU</span></td><td>ROAS</td><td>≥4x</td><td>ROAS &lt;3x for 7 days</td><td>Pause scale, review creative + LP</td></tr>
+        <tr><td><span class="pill pill-bofu">BOFU</span></td><td>CPA</td><td>≤₹1,800</td><td>CPA &gt;₹2,500</td><td>Reduce bids, narrow audience</td></tr>
+        <tr><td><span class="pill pill-bofu">BOFU</span></td><td>Cart Abandon</td><td>&lt;65%</td><td>&gt;70% abandonment</td><td>Trigger DPA within 1 hour</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== MARKETS ===== -->
+<div id="tab-markets" class="tab-content">
+  <div class="section-title">🗺️ Market Prioritisation — 11 Cities</div>
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>City Budget Distribution (₹)</h3>
+      <p>Top 3 cities capture 49% of total budget</p>
+      <div class="chart-wrap"><canvas id="chartCityBudget"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Digital Penetration vs Luxury Index</h3>
+      <p>Scatter: higher digital + higher luxury = higher spend weight</p>
+      <div class="chart-wrap"><canvas id="chartCityScatter"></canvas></div>
+    </div>
+  </div>
+  <div class="city-grid" id="cityGrid"></div>
+</div>
+
+<!-- ===== ROAS ===== -->
+<div id="tab-roas" class="tab-content">
+  <div class="section-title">💰 ROAS & Revenue Projection Model</div>
+  <div class="kpi-row">
+    <div class="kpi-card gold"><div class="kpi-label">Total Budget</div><div class="kpi-value">₹2.0 Cr</div><div class="kpi-sub">Active + Contingency</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Projected Revenue</div><div class="kpi-value">₹4.35 Cr</div><div class="kpi-sub">Blended ROAS: 2.5x</div></div>
+    <div class="kpi-card teal"><div class="kpi-label">Revenue at Target</div><div class="kpi-value">₹8.0 Cr</div><div class="kpi-sub">If contingency activated</div></div>
+    <div class="kpi-card purple"><div class="kpi-label">BOFU Max Revenue</div><div class="kpi-value">₹24.5 Cr</div><div class="kpi-sub">PMax + DPA + Shopping</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Expected Revenue by Platform (₹ Lakhs)</h3>
+      <p>Google PMax highest contributor, contingency reserve unlocks at 4.5x ROAS</p>
+      <div class="chart-wrap"><canvas id="chartRevenuePlatform"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>ROAS Target vs Floor by Platform</h3>
+      <p>Safety floor ensures minimum revenue even in underperformance scenario</p>
+      <div class="chart-wrap"><canvas id="chartRoasFloor"></canvas></div>
+    </div>
+  </div>
+  <div class="table-card">
+    <div class="table-card-header"><h3>Platform Revenue Model</h3></div>
+    <table>
+      <thead><tr><th>Platform</th><th>Budget (₹)</th><th>ROAS Target</th><th>Expected Revenue</th><th>ROAS Floor</th><th>Revenue at Floor</th><th>Contribution%</th></tr></thead>
+      <tbody id="roasTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<footer>Premium Watch Brand · Full-Funnel Media Plan · Scenario 1 · Apr–May 2025 · Prepared by Archisman Basak</footer>
+
+<script>
+const COLORS = {
+  tofu: '#3b82f6', mofu: '#8b5cf6', bofu: '#10b981',
+  gold: '#d4a017', goldLight: '#f0c040', teal: '#06b6d4',
+  red: '#ef4444', orange: '#f97316', purple: '#8b5cf6'
+};
+
+Chart.defaults.color = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ---- DATA ----
+const mediaPlanData = [
+  {stage:'TOFU', platform:'YouTube', format:'15s Bumper + 30s TrueView', audience:'Luxury Affinity 18–34, Gifting Intent', budget:2400000, pct:'12%', impressions:'20M', clicks:80000, ctr:'0.40%', kpi:'Reach ≥60%, VCR ≥35%'},
+  {stage:'TOFU', platform:'Meta (IG+FB)', format:'Reels 15s + Stories + Carousel', audience:'Premium Watch Interest, Lifestyle', budget:2400000, pct:'12%', impressions:'16M', clicks:96000, ctr:'0.60%', kpi:'Reach ≥60%, CPM ≤₹150'},
+  {stage:'TOFU', platform:'OTT (Hotstar)', format:'Pre-roll 15s + Mid-roll 30s', audience:'Premium Show Viewers, Cricket Fans', budget:2000000, pct:'10%', impressions:'10M', clicks:40000, ctr:'0.40%', kpi:'VCR ≥40%, Brand Lift ≥15%'},
+  {stage:'TOFU', platform:'Programmatic', format:'Rich Media + Video Display', audience:'HNI Audiences, Luxury Lifestyle DMP', budget:1200000, pct:'6%', impressions:'12M', clicks:48000, ctr:'0.40%', kpi:'Reach extension, CPM ≤₹100'},
+  {stage:'MOFU', platform:'Meta Retargeting', format:'Video 30s + Collection Ads', audience:'TOFU Video Viewers 25%+, Site Visitors', budget:2100000, pct:'10.5%', impressions:'8M', clicks:100800, ctr:'1.26%', kpi:'CTR ≥1.2%, Product Page Visits'},
+  {stage:'MOFU', platform:'YouTube Retarget', format:'TrueView for Action', audience:'Channel Viewers, TrueView Engagers', budget:1400000, pct:'7%', impressions:'5M', clicks:70000, ctr:'1.40%', kpi:'CTR ≥1.2%, Freq 3–5x'},
+  {stage:'MOFU', platform:'Pinterest', format:'Shopping Ads + Idea Pins', audience:'Gift Intent, Luxury Decor, Bridal', budget:1050000, pct:'5.25%', impressions:'4M', clicks:56000, ctr:'1.40%', kpi:'CTR ≥1.5%, Saves ≥5K'},
+  {stage:'MOFU', platform:'Google Display', format:'Responsive Display + Gmail Ads', audience:'Website Visitors, Product Page Viewers', budget:1050000, pct:'5.25%', impressions:'5M', clicks:60000, ctr:'1.20%', kpi:'CTR ≥1%, CPV ≤₹90'},
+  {stage:'BOFU', platform:'Google PMax', format:'Performance Max All-Channels', audience:'High-Intent Search + Shopping Audience', budget:2000000, pct:'10%', impressions:'6M', clicks:180000, ctr:'3.00%', kpi:'ROAS ≥5x, CPA ≤₹1,500'},
+  {stage:'BOFU', platform:'Meta DPA', format:'Dynamic Product Ads', audience:'Cart Abandoners, Product Page (3-day)', budget:1500000, pct:'7.5%', impressions:'4M', clicks:120000, ctr:'3.00%', kpi:'ROAS ≥4x, CPA ≤₹1,800'},
+  {stage:'BOFU', platform:'Google Shopping', format:'Standard Shopping + RLSA', audience:'High-Intent Searchers, CRM RLSA Boost', budget:1000000, pct:'5%', impressions:'3M', clicks:90000, ctr:'3.00%', kpi:'ROAS ≥4.5x, Imp Share ≥30%'},
+  {stage:'RESERVE', platform:'Contingency', format:'Winner Platform Scale', audience:'Best performing BOFU platform', budget:2000000, pct:'10%', impressions:'—', clicks:0, ctr:'—', kpi:'Unlock if ROAS ≥4.5x for 7 days'},
+];
+
+const cityData = [
+  {city:'Mumbai', tier:'T1', wt:'18%', budget:3600000, cpm:'₹105', index:'High', digital:'92%', priority:'P1'},
+  {city:'Delhi / NCR', tier:'T1', wt:'16%', budget:3200000, cpm:'₹100', index:'High', digital:'89%', priority:'P1'},
+  {city:'Bengaluru', tier:'T1', wt:'15%', budget:3000000, cpm:'₹95', index:'High', digital:'94%', priority:'P1'},
+  {city:'Hyderabad', tier:'T1', wt:'10%', budget:2000000, cpm:'₹88', index:'Med-High', digital:'85%', priority:'P2'},
+  {city:'Chennai', tier:'T1', wt:'9%', budget:1800000, cpm:'₹85', index:'Med-High', digital:'82%', priority:'P2'},
+  {city:'Pune', tier:'T2', wt:'7%', budget:1400000, cpm:'₹78', index:'Medium', digital:'80%', priority:'P2'},
+  {city:'Ahmedabad', tier:'T2', wt:'7%', budget:1400000, cpm:'₹75', index:'Medium', digital:'77%', priority:'P3'},
+  {city:'Kolkata', tier:'T2', wt:'6%', budget:1200000, cpm:'₹72', index:'Medium', digital:'74%', priority:'P3'},
+  {city:'Noida', tier:'T2+', wt:'4%', budget:800000, cpm:'₹82', index:'Medium', digital:'86%', priority:'P3'},
+  {city:'Gurgaon', tier:'T2+', wt:'4%', budget:800000, cpm:'₹90', index:'Med-High', digital:'90%', priority:'P3'},
+  {city:'Lucknow', tier:'T3', wt:'4%', budget:800000, cpm:'₹65', index:'Low-Med', digital:'65%', priority:'P4'},
+];
+
+const roasData = [
+  {platform:'Google PMax', budget:2000000, roas:5, revenue:10000000, floor:3.5, floorRev:7000000, contrib:'23%'},
+  {platform:'Meta DPA', budget:1500000, roas:4, revenue:6000000, floor:3, floorRev:4500000, contrib:'13.8%'},
+  {platform:'Google Shopping', budget:1000000, roas:4.5, revenue:4500000, floor:3, floorRev:3000000, contrib:'10.3%'},
+  {platform:'YouTube TrueView (BOFU)', budget:500000, roas:2.5, revenue:1250000, floor:1.5, floorRev:750000, contrib:'2.9%'},
+  {platform:'Meta Retargeting (MOFU)', budget:2100000, roas:2.2, revenue:4620000, floor:1.5, floorRev:3150000, contrib:'10.6%'},
+  {platform:'YouTube Awareness (TOFU)', budget:2400000, roas:0.8, revenue:1920000, floor:0.5, floorRev:1200000, contrib:'4.4%'},
+  {platform:'Meta Awareness (TOFU)', budget:2400000, roas:0.9, revenue:2160000, floor:0.5, floorRev:1200000, contrib:'5%'},
+  {platform:'OTT Pre-roll', budget:2000000, roas:0.6, revenue:1200000, floor:0.3, floorRev:600000, contrib:'2.8%'},
+  {platform:'Programmatic Display', budget:1200000, roas:0.7, revenue:840000, floor:0.3, floorRev:360000, contrib:'1.9%'},
+  {platform:'Contingency Reserve', budget:2000000, roas:5.5, revenue:11000000, floor:4, floorRev:8000000, contrib:'25.3%'},
+];
+
+// ---- RENDER MEDIA PLAN TABLE ----
+function renderMediaPlan(filter='ALL') {
+  const tbody = document.getElementById('mediaPlanBody');
+  tbody.innerHTML = '';
+  mediaPlanData.filter(r => filter==='ALL' || r.stage===filter).forEach(r => {
+    const pillClass = r.stage==='TOFU'?'pill-tofu':r.stage==='MOFU'?'pill-mofu':r.stage==='BOFU'?'pill-bofu':'pill-res';
+    tbody.innerHTML += `<tr>
+      <td><span class="pill ${pillClass}">${r.stage}</span></td>
+      <td><b>${r.platform}</b></td>
+      <td style="font-size:11px;">${r.format}</td>
+      <td style="font-size:11px;color:#8b949e;">${r.audience}</td>
+      <td>₹${(r.budget/100000).toFixed(1)}L</td>
+      <td>${r.pct}</td>
+      <td>${r.impressions}</td>
+      <td>${r.clicks>0?r.clicks.toLocaleString():'—'}</td>
+      <td>${r.ctr}</td>
+      <td style="font-size:11px;">${r.kpi}</td>
+    </tr>`;
+  });
+}
+renderMediaPlan();
+
+function filterPlan(f, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMediaPlan(f);
+}
+
+// ---- RENDER CITY GRID ----
+function renderCityGrid() {
+  const grid = document.getElementById('cityGrid');
+  const priorityColors = {P1:'#ef4444',P2:'#f97316',P3:'#10b981',P4:'#94a3b8'};
+  cityData.forEach(c => {
+    const color = priorityColors[c.priority];
+    grid.innerHTML += `<div class="city-card" style="border-left:3px solid ${color}">
+      <div class="city-name">${c.city}</div>
+      <div class="city-meta"><span>${c.tier}</span><span class="pill" style="background:${color}22;color:${color};">${c.priority}</span></div>
+      <div class="city-budget">₹${(c.budget/100000).toFixed(0)}L (${c.wt})</div>
+      <div style="margin-top:8px;font-size:11px;color:#8b949e;">
+        CPM: ${c.cpm} · Digital: ${c.digital} · Luxury: ${c.index}
+      </div>
+    </div>`;
+  });
+}
+renderCityGrid();
+
+// ---- RENDER ROAS TABLE ----
+function renderROASTable() {
+  const tbody = document.getElementById('roasTableBody');
+  roasData.forEach(r => {
+    const roasColor = r.roas>=4?'#10b981':r.roas>=2?'#f97316':'#8b949e';
+    tbody.innerHTML += `<tr>
+      <td><b>${r.platform}</b></td>
+      <td>₹${(r.budget/100000).toFixed(1)}L</td>
+      <td style="color:${roasColor};font-weight:700;">${r.roas}x</td>
+      <td style="color:#f0c040;font-weight:700;">₹${(r.revenue/100000).toFixed(1)}L</td>
+      <td style="color:#8b949e;">${r.floor}x</td>
+      <td style="color:#8b949e;">₹${(r.floorRev/100000).toFixed(1)}L</td>
+      <td>${r.contrib}</td>
+    </tr>`;
+  });
+}
+renderROASTable();
+
+// ---- CHARTS ----
+const mkChart = (id, type, data, opts={}) => {
+  const ctx = document.getElementById(id).getContext('2d');
+  return new Chart(ctx, { type, data, options: { responsive:true, maintainAspectRatio:false, ...opts } });
+};
+
+// Funnel Budget Donut
+mkChart('chartFunnelBudget','doughnut',{
+  labels:['TOFU (₹80L)','MOFU (₹70L)','BOFU (₹50L)','Reserve (₹20L)'],
+  datasets:[{data:[40,35,25,10],backgroundColor:['#3b82f6','#8b5cf6','#10b981','#d4a017'],borderWidth:0,hoverOffset:6}]
+},{plugins:{legend:{position:'bottom',labels:{padding:12,font:{size:11}}}}});
+
+// Platform Budget Bar
+mkChart('chartPlatformBudget','bar',{
+  labels:['YT','Meta','OTT','Prog','Meta-R','YT-R','Pint','GDis','PMax','DPA','Shop','Cont'],
+  datasets:[{label:'Budget (₹L)',data:[24,24,20,12,21,14,10.5,10.5,20,15,10,20],
+    backgroundColor:['#3b82f6','#3b82f6','#3b82f6','#3b82f6','#8b5cf6','#8b5cf6','#8b5cf6','#8b5cf6','#10b981','#10b981','#10b981','#d4a017'],
+    borderRadius:4, borderWidth:0}]
+},{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'L'},grid:{color:'#21272e'}},x:{grid:{display:false}}}});
+
+// Phase Spend
+mkChart('chartPhaseSpend','bar',{
+  labels:['Phase 1\nApr 1–14','Phase 2\nApr 15–30','Phase 3\nMay 1–11','Phase 4\nMay 12–31'],
+  datasets:[{label:'Spend (₹L)',data:[45,60,55,40],backgroundColor:['#f0c040','#d4a017','#b8860b','#8b6914'],borderRadius:6,borderWidth:0}]
+},{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'L'},grid:{color:'#21272e'}},x:{grid:{display:false}}}});
+
+// ROAS overview
+mkChart('chartROAS','bar',{
+  labels:['PMax','DPA','Shopping','Meta-R','YT-R','Pint','Cont'],
+  datasets:[
+    {label:'ROAS Target',data:[5,4,4.5,2.2,2.5,2,5.5],backgroundColor:'rgba(16,185,129,0.7)',borderRadius:4,borderWidth:0},
+    {label:'ROAS Floor',data:[3.5,3,3,1.5,1.5,1,4],backgroundColor:'rgba(16,185,129,0.25)',borderRadius:4,borderWidth:0}
+  ]
+},{plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{y:{grid:{color:'#21272e'}},x:{grid:{display:false}}}});
+
+// CTR by Platform
+const ctrData = mediaPlanData.filter(r=>r.ctr!=='—');
+mkChart('chartCTR','bar',{
+  labels:ctrData.map(r=>r.platform),
+  datasets:[{label:'CTR %',data:ctrData.map(r=>parseFloat(r.ctr)),
+    backgroundColor:ctrData.map(r=>r.stage==='TOFU'?'#3b82f6':r.stage==='MOFU'?'#8b5cf6':'#10b981'),
+    borderRadius:4,borderWidth:0}]
+},{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'#21272e'}},x:{grid:{display:false},ticks:{font:{size:10}}}}});
+
+// CPM
+const cpmItems = [
+  {p:'YouTube',cpm:120},{p:'Meta',cpm:150},{p:'OTT',cpm:200},{p:'Programmatic',cpm:100},
+  {p:'Meta Retarget',cpm:263},{p:'YT Retarget',cpm:280},{p:'Pinterest',cpm:263},{p:'Google Display',cpm:210},
+  {p:'PMax',cpm:333},{p:'Meta DPA',cpm:375},{p:'Shopping',cpm:333}
+];
+mkChart('chartCPM','bar',{
+  labels:cpmItems.map(c=>c.p),
+  datasets:[{label:'CPM (₹)',data:cpmItems.map(c=>c.cpm),
+    backgroundColor:cpmItems.map((c,i)=>i<4?'#3b82f6':i<8?'#8b5cf6':'#10b981'),
+    borderRadius:4,borderWidth:0}]
+},{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'₹'+v},grid:{color:'#21272e'}},x:{grid:{display:false},ticks:{font:{size:10}}}}});
+
+// Phase Stacked
+mkChart('chartPhaseStacked','bar',{
+  labels:['Phase 1','Phase 2','Phase 3','Phase 4'],
+  datasets:[
+    {label:'TOFU',data:[22.5,21,13.75,12],backgroundColor:'#3b82f6',stack:'s',borderRadius:3,borderWidth:0},
+    {label:'MOFU',data:[13.5,21,19.25,16],backgroundColor:'#8b5cf6',stack:'s',borderRadius:0,borderWidth:0},
+    {label:'BOFU',data:[9,18,22,12],backgroundColor:'#10b981',stack:'s',borderRadius:3,borderWidth:0},
+  ]
+},{plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>v+'L'},grid:{color:'#21272e'}}}});
+
+// BOFU Escalation
+mkChart('chartBofuEscalation','line',{
+  labels:['Phase 1','Phase 2','Phase 3','Phase 4'],
+  datasets:[
+    {label:'BOFU %',data:[20,30,40,30],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.15)',fill:true,tension:0.4,pointRadius:5,pointBackgroundColor:'#10b981'},
+    {label:'TOFU %',data:[50,35,25,30],borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.08)',fill:true,tension:0.4,pointRadius:5,pointBackgroundColor:'#3b82f6'},
+  ]
+},{plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'#21272e'},max:60},x:{grid:{display:false}}}});
+
+// City Budget
+mkChart('chartCityBudget','doughnut',{
+  labels:cityData.map(c=>c.city),
+  datasets:[{data:cityData.map(c=>c.budget/100000),backgroundColor:['#ef4444','#f97316','#3b82f6','#10b981','#8b5cf6','#06b6d4','#d4a017','#a855f7','#22d3ee','#84cc16','#94a3b8'],borderWidth:0,hoverOffset:5}]
+},{plugins:{legend:{position:'bottom',labels:{padding:8,font:{size:10}}}}});
+
+// Scatter City
+mkChart('chartCityScatter','scatter',{
+  datasets:[{
+    label:'Cities',
+    data:cityData.map(c=>({x:parseInt(c.digital),y:c.index.includes('High')?3:c.index==='Medium'?2:1,label:c.city})),
+    backgroundColor:cityData.map(c=>c.priority==='P1'?'#ef4444':c.priority==='P2'?'#f97316':c.priority==='P3'?'#10b981':'#94a3b8'),
+    pointRadius:8, pointHoverRadius:10
+  }]
+},{plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw.label} — Digital: ${ctx.raw.x}%`}}},scales:{x:{title:{display:true,text:'Digital Penetration %'},grid:{color:'#21272e'}},y:{title:{display:true,text:'Luxury Index (1=Low, 3=High)'},grid:{color:'#21272e'},ticks:{stepSize:1,callback:v=>v===3?'High':v===2?'Med':v===1?'Low':''}}}});
+
+// Revenue by Platform
+mkChart('chartRevenuePlatform','bar',{
+  labels:roasData.map(r=>r.platform.replace(' (BOFU)','').replace(' (TOFU)','').replace(' (MOFU)','')),
+  datasets:[{label:'Expected Revenue (₹L)',data:roasData.map(r=>r.revenue/100000),
+    backgroundColor:['#10b981','#10b981','#10b981','#10b981','#8b5cf6','#3b82f6','#3b82f6','#3b82f6','#3b82f6','#d4a017'],
+    borderRadius:4,borderWidth:0}]
+},{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'L'},grid:{color:'#21272e'}},x:{grid:{display:false},ticks:{font:{size:9},maxRotation:30}}}});
+
+// ROAS Floor comparison
+mkChart('chartRoasFloor','bar',{
+  labels:roasData.map(r=>r.platform.split(' ')[0]+'..'),
+  datasets:[
+    {label:'ROAS Target',data:roasData.map(r=>r.roas),backgroundColor:'rgba(16,185,129,0.7)',borderRadius:4,borderWidth:0},
+    {label:'ROAS Floor',data:roasData.map(r=>r.floor),backgroundColor:'rgba(239,68,68,0.5)',borderRadius:4,borderWidth:0}
+  ]
+},{plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{y:{grid:{color:'#21272e'}},x:{grid:{display:false},ticks:{font:{size:9}}}}});
+</script>
+</body>
+</html>
